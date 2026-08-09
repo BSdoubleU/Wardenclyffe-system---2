@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>워든클리프 타워 현대물리학적 개선방안 시뮬레이션</title>
+  <style>
+    /* ==========================================
+       1. 기본 스타일 및 다크 테마
+       ========================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      background-color: #0b0f19;
+      color: #e2e8f0;
+      font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+
+    /* 내비게이션 바 */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 60px;
+      background: rgba(11, 15, 25, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 40px;
+      z-index: 1000;
+    }
+    nav .logo {
+      font-weight: bold;
+      color: #38bdf8;
+      font-size: 1.1rem;
+      letter-spacing: 1px;
+    }
+    nav ul {
+      display: flex;
+      list-style: none;
+      gap: 20px;
+    }
+    nav a {
+      color: #94a3b8;
+      text-decoration: none;
+      font-size: 0.9rem;
+      transition: color 0.3s;
+    }
+    nav a:hover {
+      color: #38bdf8;
+    }
+
+    /* 섹션 공통 */
+    section {
+      min-height: 100vh;
+      padding: 90px 40px 60px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      border-bottom: 1px solid #1e293b;
+      position: relative;
+    }
+    .section-title {
+      font-size: 1.8rem;
+      color: #38bdf8;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+    .section-desc {
+      color: #94a3b8;
+      margin-bottom: 30px;
+      text-align: center;
+      max-width: 800px;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    /* ==========================================
+       SECTION 1: 시스템 카드 레이아웃
+       ========================================== */
+    .grid-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+      width: 100%;
+      max-width: 1200px;
+    }
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.3);
+    }
+    .card h3 {
+      color: #fb7185;
+      font-size: 1.05rem;
+      border-bottom: 1px dashed #475569;
+      padding-bottom: 8px;
+    }
+    .card p {
+      color: #cbd5e1;
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    /* ==========================================
+       SECTION 2: 로컬 시뮬레이션
+       ========================================== */
+    .controls-wrapper {
+      background: #1e293b;
+      padding: 18px 30px;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 25px;
+      border: 1px solid #334155;
+      width: 100%;
+      max-width: 1200px;
+    }
+    .formula-box {
+      font-family: 'Courier New', Courier, monospace;
+      color: #f59e0b;
+      background: #0f172a;
+      padding: 6px 16px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      border: 1px solid #475569;
+    }
+    .slider-container {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+    .slider-container input[type="range"] {
+      width: 250px;
+      accent-color: #38bdf8;
+      cursor: pointer;
+    }
+    .sim-container {
+      width: 100%;
+      max-width: 1200px;
+      height: 520px;
+      background: #020617;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* ==========================================
+       SECTION 3: 전지구 시뮬레이션
+       ========================================== */
+    .global-btn {
+      background: #38bdf8;
+      color: #020617;
+      font-weight: bold;
+      padding: 12px 30px;
+      border: none;
+      border-radius: 30px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin-bottom: 25px;
+      box-shadow: 0 0 15px rgba(56, 189, 248, 0.4);
+    }
+    .global-btn:hover {
+      background: #0284c7;
+      color: #fff;
+      box-shadow: 0 0 25px rgba(56, 189, 248, 0.8);
+    }
+    .global-canvas-container {
+      width: 100%;
+      max-width: 850px;
+      height: 520px;
+      background: #020617;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="logo">WARDENCLYFFE SIMULATION</div>
+    <ul>
+      <li><a href="#section1">1. 시스템 개요</a></li>
+      <li><a href="#section2">2. 로컬 메커니즘</a></li>
+      <li><a href="#section3">3. 전지구 그리드</a></li>
+    </ul>
+  </nav>
+
+  <section id="section1">
+    <h2 class="section-title">SECTION 1: SYSTEM OVERVIEW</h2>
+    <p class="section-desc">워든클리프 타워의 현대물리학적 개선 방안 탐구 및 설계 메커니즘</p>
+
+    <div class="grid-container">
+      <div class="card">
+        <h3>01. 안테나 & 센서부</h3>
+        <p>슈만 공명 공진 주파수($f_n$)의 변화를 정확히 탐지하고, 이 주파수 정보를 통제실의 PLL(위상 고정 루프)에 전달합니다.</p>
+      </div>
+      <div class="card">
+        <h3>02. 통제실 (PLL & 변압기)</h3>
+        <p>Control Room 내 PLL에서 'Difference detection ➔ signal refinement ➔ correction and fixation' 과정을 거쳐 주파수를 변환/수정합니다. 이를 변압기에 전달하여 고전압을 생성합니다.</p>
+      </div>
+      <div class="card">
+        <h3>03. 타워 & 메타물질 도로</h3>
+        <p>변압기의 고전압을 타워의 테슬라 코일이 수백만 V 정도로 승압시킵니다. 승압된 전압으로 젠넥 표면파를 메타물질 전용 도로에 방출시킵니다.</p>
+      </div>
+      <div class="card">
+        <h3>04. 전달 및 수신 (AC ➔ DC)</h3>
+        <p>젠넥 표면파는 도로를 따라 진행하며 위상이 일치할 경우 정지파(정상파)를 형성합니다. 수신기에서는 외부 안테나와 내부 PLL을 활용해 공진주파수를 실시간 동기화하고 교류(AC)를 직류(DC)로 변환합니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="section2">
+    <h2 class="section-title">SECTION 2: LOCAL INTERACTIVE SIMULATION</h2>
+    <p class="section-desc">공진 주파수 모드를 선택하면 통제실 신호 처리, 승압, 젠넥 표면파 진행, 전리층 동적 반사, 정상파 형성이 시뮬레이션됩니다.</p>
+
+    <div class="controls-wrapper">
+      <div class="formula-box">
+        Schumann Resonance Formula: f_n = (c / 2πa) * √(n(n+1))
+      </div>
+      <div class="slider-container">
+        <label for="freqSlider"><b>공진 모드 선택 ($f_n$):</b></label>
+        <input type="range" id="freqSlider" min="0" max="4" step="1" value="0" />
+        <span id="freqVal" style="color: #38bdf8; font-weight: bold; font-size: 1.1rem;">n=1 : 7.83 Hz</span>
+      </div>
+    </div>
+
+    <div class="sim-container">
+      <canvas id="localCanvas"></canvas>
+    </div>
+  </section>
+
+  <section id="section3">
+    <h2 class="section-title">SECTION 3: GLOBAL ENERGY GRID</h2>
+    <p class="section-desc">전 세계 표면에 배치된 워든클리프 타워, 메타물질 도로, 수신기 네트워크의 무선 전력망을 시각화합니다.</p>
+
+    <button class="global-btn" id="runGlobalBtn">▶ RUN GLOBAL GRID</button>
+
+    <div class="global-canvas-container">
+      <canvas id="globalCanvas"></canvas>
+    </div>
+  </section>
+
+  <script>
+    /* ==========================================
+       SECTION 2: CANVAS 2D SIMULATION ENGINE
+       ========================================== */
+    const canvas = document.getElementById('localCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function resizeCanvas() {
+      canvas.width = canvas.parentElement.clientWidth;
+      canvas.height = canvas.parentElement.clientHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    // 슈만 공명 이산 모드 데이터
+    const schumannModes = [
+      { mode: "n=1", freq: "7.83 Hz" },
+      { mode: "n=2", freq: "14.3 Hz" },
+      { mode: "n=3", freq: "20.8 Hz" },
+      { mode: "n=4", freq: "27.3 Hz" },
+      { mode: "n=5", freq: "33.8 Hz" }
+    ];
+
+    const slider = document.getElementById('freqSlider');
+    const freqVal = document.getElementById('freqVal');
+
+    let isSimulating = false;
+    let seqState = 0; // 0:대기, 1:지하선, 2:PLL, 3:승압, 4:파동
+    let lightProgress = 0;
+    let pllStep = 0;
+    let waveOffset = 0;
+    let acDcGlow = false;
+
+    slider.addEventListener('input', (e) => {
+      const idx = parseInt(e.target.value);
+      freqVal.textContent = `${schumannModes[idx].mode} : ${schumannModes[idx].freq}`;
+      startSimulationSequence();
+    });
+
+    function startSimulationSequence() {
+      if (isSimulating) return;
+      isSimulating = true;
+      seqState = 1;
+      lightProgress = 0;
+      pllStep = 0;
+      acDcGlow = false;
+
+      let lightInterval = setInterval(() => {
+        lightProgress += 0.05;
+        if (lightProgress >= 1) {
+          clearInterval(lightInterval);
+          seqState = 2;
+          runPllSequence();
+        }
+      }, 30);
+    }
+
+    function runPllSequence() {
+      pllStep = 0;
+      setTimeout(() => { pllStep = 1; }, 1500);
+      setTimeout(() => { pllStep = 2; }, 3000);
+      setTimeout(() => {
+        seqState = 3; // 승압
+        setTimeout(() => {
+          seqState = 4; // 파동 및 반사파 방출
+          acDcGlow = true;
+          setTimeout(() => { acDcGlow = false; isSimulating = false; }, 6000);
+        }, 1500);
+      }, 4500);
+    }
+
+    function drawLocalSimulation() {
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const groundY = h * 0.72;
+
+      // 지면 & 회색 메타물질 도로
+      ctx.fillStyle = "#1e293b";
+      ctx.fillRect(0, groundY, w, h - groundY);
+      ctx.fillStyle = "#475569";
+      ctx.fillRect(w * 0.42, groundY, w * 0.45, 6); // 메타물질 도로
+
+      // 주요 구조물 x 좌표
+      const ant1X = w * 0.08;
+      const ctrlX = w * 0.22;
+      const towerX = w * 0.38;
+      const rxX = w * 0.78;
+      const rxAntX = w * 0.88;
+
+      // 1. 전리층 D/E층 레이블 및 가이드선
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.25)";
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath(); ctx.moveTo(0, h * 0.18); ctx.lineTo(w, h * 0.18); ctx.stroke(); // E층
+      ctx.beginPath(); ctx.moveTo(0, h * 0.32); ctx.lineTo(w, h * 0.32); ctx.stroke(); // D층
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#38bdf8"; ctx.font = "bold 12px sans-serif";
+      ctx.fillText("E-Layer", 20, h * 0.18 - 6);
+      ctx.fillText("D-Layer", 20, h * 0.32 - 6);
+
+      // 2. 도면 기반 구조물 그리기
+      drawUndergroundAntenna(ant1X, groundY);
+      drawControlRoom(ctrlX, groundY);
+      drawTower(towerX, groundY, seqState === 3 || seqState === 4);
+      drawReceiver(rxX, groundY, acDcGlow);
+      drawUndergroundAntenna(rxAntX, groundY);
+
+      // 3. 지하선 & 신호 이동 (State 1)
+      ctx.strokeStyle = "#475569"; ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(ant1X, groundY + 25);
+      ctx.lineTo(ant1X, groundY + 45);
+      ctx.lineTo(ctrlX - 25, groundY + 45);
+      ctx.lineTo(ctrlX - 25, groundY + 10);
+      ctx.stroke();
+
+      if (seqState >= 1 && lightProgress > 0) {
+        ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(ant1X, groundY + 25);
+        let targetX = ant1X + (ctrlX - 25 - ant1X) * lightProgress;
+        ctx.lineTo(ant1X, groundY + 45);
+        ctx.lineTo(targetX, groundY + 45);
+        ctx.stroke();
+      }
+
+      // 4. Control Room 영문 말풍선 (State 2)
+      if (seqState === 2) {
+        drawPLLBubble(ctrlX, groundY - 110, pllStep);
+      }
+
+      // 5. 파동 & 전리층 동적 반사파 (State 4)
+      if (seqState === 4) {
+        waveOffset += 0.08;
+
+        // 메타물질 도로 지면 젠넥 표면파
+        ctx.strokeStyle = "#f43f5e"; ctx.lineWidth = 3;
+        ctx.beginPath();
+        for (let x = towerX + 20; x <= rxX - 30; x += 3) {
+          let y = groundY - Math.abs(Math.sin((x - towerX) * 0.04 - waveOffset)) * 18;
+          if (x === towerX + 20) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // 파동 중간 분기점 (Road midpoint)
+        const midWaveX = towerX + (rxX - towerX) * 0.45;
+
+        // D/E층 동적 반사파 (움직이는 파동선)
+        drawDynamicReflectionWave(midWaveX, groundY - 5, rxX - 10, groundY - 55, h * 0.32, waveOffset, "#f43f5e");
+        drawDynamicReflectionWave(midWaveX, groundY - 5, rxX - 10, groundY - 55, h * 0.18, waveOffset, "#fb7185");
+
+        // 수신기 위치 정상파 (Standing Wave)
+        ctx.strokeStyle = "#a855f7"; ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let x = rxX - 35; x <= rxX + 35; x += 2) {
+          let y = groundY - 50 - Math.sin(waveOffset * 2.5) * Math.sin((x - (rxX - 35)) * 0.12) * 22;
+          if (x === rxX - 35) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+
+      requestAnimationFrame(drawLocalSimulation);
+    }
+
+    // 도면 맞춤 안테나
+    function drawUndergroundAntenna(x, y) {
+      ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(x, y + 25); ctx.lineTo(x, y - 35); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x, y - 38, 4, 0, Math.PI * 2); ctx.fill();
+      // 땅속 박스
+      ctx.strokeRect(x - 12, y + 5, 24, 20);
+    }
+
+    // Control Room
+    function drawControlRoom(x, y) {
+      ctx.fillStyle = "#1e293b"; ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2;
+      ctx.fillRect(x - 35, y - 55, 70, 55);
+      ctx.strokeRect(x - 35, y - 55, 70, 55);
+      // 삼각 지붕
+      ctx.beginPath(); ctx.moveTo(x - 40, y - 55); ctx.lineTo(x, y - 75); ctx.lineTo(x + 40, y - 55); ctx.closePath(); ctx.stroke();
+      ctx.fillStyle = "#38bdf8"; ctx.font = "bold 11px sans-serif";
+      ctx.fillText("Control Room", x - 33, y - 25);
+      ctx.font = "9px sans-serif";
+      ctx.fillText("[PLL]", x - 12, y - 10);
+    }
+
+    // 타워 & 돔
+    function drawTower(x, y, isGlowing) {
+      ctx.strokeStyle = isGlowing ? "#fb7185" : "#94a3b8"; ctx.lineWidth = 2;
+      // 타워 기둥
+      ctx.beginPath(); ctx.moveTo(x - 15, y); ctx.lineTo(x - 5, y - 60); ctx.lineTo(x + 5, y - 60); ctx.lineTo(x + 15, y); ctx.stroke();
+      // 테슬라 코일
+      ctx.strokeStyle = "#f59e0b";
+      for (let i = 0; i < 6; i++) {
+        ctx.strokeRect(x - 8, y - 20 - i * 6, 16, 4);
+      }
+      // 돔 상부
+      ctx.fillStyle = isGlowing ? "#f43f5e" : "#475569";
+      ctx.beginPath(); ctx.arc(x, y - 70, 18, Math.PI, 0); ctx.fill(); ctx.stroke();
+    }
+
+    // 수신기
+    function drawReceiver(x, y, acGlow) {
+      ctx.fillStyle = "#1e293b"; ctx.strokeStyle = acGlow ? "#22c55e" : "#64748b"; ctx.lineWidth = 2;
+      ctx.fillRect(x - 25, y - 50, 50, 50); ctx.strokeRect(x - 25, y - 50, 50, 50);
+      ctx.fillStyle = acGlow ? "#4ade80" : "#94a3b8"; ctx.font = "bold 10px sans-serif";
+      ctx.fillText("AC -> DC", x - 20, y - 30);
+      ctx.fillText("PLL", x - 10, y - 12);
+
+      // 수신기 상부 안테나
+      ctx.strokeStyle = "#94a3b8";
+      ctx.beginPath(); ctx.moveTo(x, y - 50); ctx.lineTo(x, y - 70); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x, y - 73, 3, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // PLL 말풍선 (영문 변환)
+    function drawPLLBubble(x, y, step) {
+      ctx.fillStyle = "rgba(15, 23, 42, 0.95)"; ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 1.5;
+      ctx.fillRect(x - 130, y, 260, 45); ctx.strokeRect(x - 130, y, 260, 45);
+
+      const texts = ["Difference detection", "signal refinement", "correction and fixation"];
+      ctx.font = "10px sans-serif";
+
+      texts.forEach((txt, idx) => {
+        if (idx === step) {
+          ctx.fillStyle = "#f43f5e";
+          ctx.fillText("▶ " + txt, x - 125 + idx * 86, y + 26);
+        } else {
+          ctx.fillStyle = "#64748b";
+          ctx.fillText(txt, x - 125 + idx * 86, y + 26);
+        }
+      });
+    }
+
+    // 동적 전리층 반사파 (움직이는 파동선)
+    function drawDynamicReflectionWave(x1, y1, x2, y2, ionoY, offset, color) {
+      ctx.strokeStyle = color; ctx.lineWidth = 2;
+      ctx.beginPath();
+      let midX = (x1 + x2) / 2;
+      
+      // 올라가는 파동
+      for (let t = 0; t <= 1; t += 0.05) {
+        let px = x1 + (midX - x1) * t;
+        let py = y1 + (ionoY - y1) * t + Math.sin(t * 10 - offset * 2) * 4;
+        if (t === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      // 내려오는 파동
+      for (let t = 0; t <= 1; t += 0.05) {
+        let px = midX + (x2 - midX) * t;
+        let py = ionoY + (y2 - ionoY) * t + Math.sin(t * 10 - offset * 2) * 4;
+        ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    }
+
+    drawLocalSimulation();
+
+    /* ==========================================
+       SECTION 3: GLOBAL GRID CANVAS ENGINE
+       ========================================== */
+    const gCanvas = document.getElementById('globalCanvas');
+    const gCtx = gCanvas.getContext('2d');
+    gCanvas.width = gCanvas.parentElement.clientWidth;
+    gCanvas.height = gCanvas.parentElement.clientHeight;
+
+    let globalRunning = false;
+    let gAngle = 0;
+
+    document.getElementById('runGlobalBtn').addEventListener('click', () => {
+      globalRunning = true;
+    });
+
+    function drawGlobalGrid() {
+      const w = gCanvas.width;
+      const h = gCanvas.height;
+      const cx = w / 2;
+      const cy = h / 2;
+      const r = 110;
+
+      gCtx.clearRect(0, 0, w, h);
+
+      // 1. D층 / E층 전리층 외곽 원
+      gCtx.strokeStyle = "rgba(56, 189, 248, 0.25)"; gCtx.lineWidth = 1;
+      gCtx.beginPath(); gCtx.arc(cx, cy, r + 40, 0, Math.PI * 2); gCtx.stroke(); // E층
+      gCtx.beginPath(); gCtx.arc(cx, cy, r + 25, 0, Math.PI * 2); gCtx.stroke(); // D층
+      gCtx.fillStyle = "#38bdf8"; gCtx.font = "10px sans-serif";
+      gCtx.fillText("E-Layer", cx - 18, cy - r - 43);
+      gCtx.fillText("D-Layer", cx - 18, cy - r - 28);
+
+      // 2. 지구 (Earth) 구체
+      gCtx.fillStyle = "#0f172a"; gCtx.strokeStyle = "#38bdf8"; gCtx.lineWidth = 2;
+      gCtx.beginPath(); gCtx.arc(cx, cy, r, 0, Math.PI * 2); gCtx.fill(); gCtx.stroke();
+      
+      // 'Earth' 영문 텍스트 표기
+      gCtx.fillStyle = "#e2e8f0"; gCtx.font = "bold 15px sans-serif";
+      gCtx.fillText("Earth", cx - 18, cy + 5);
+
+      // 3. 4번 손그림 도면 기반: 지구 둘레에 방사형 배치된 타워 & 수신기들
+      const numNodes = 6;
+      for (let i = 0; i < numNodes; i++) {
+        let angle = (Math.PI * 2 / numNodes) * i + gAngle * 0.2;
+        let nx = cx + Math.cos(angle) * r;
+        let ny = cy + Math.sin(angle) * r;
+
+        // 방사형 타워/수신기 아이콘
+        gCtx.fillStyle = (i % 2 === 0) ? "#fb7185" : "#38bdf8";
+        gCtx.beginPath(); gCtx.arc(nx, ny, 6, 0, Math.PI * 2); gCtx.fill();
+      }
+
+      // 4. 전지구 무선 네트워크 작동 (RUN 버튼 클릭 시)
+      if (globalRunning) {
+        gAngle += 0.04;
+
+        // 지표면 타고 진행하는 붉은 젠넥 표면파 링
+        gCtx.strokeStyle = "#f43f5e"; gCtx.lineWidth = 2;
+        gCtx.beginPath();
+        for (let a = 0; a <= Math.PI * 2; a += 0.05) {
+          let waveR = r + Math.sin(a * 12 + gAngle * 3) * 4;
+          let x = cx + Math.cos(a) * waveR;
+          let y = cy + Math.sin(a) * waveR;
+          if (a === 0) gCtx.moveTo(x, y); else gCtx.lineTo(x, y);
+        }
+        gCtx.closePath(); gCtx.stroke();
+
+        // 전리층 맞고 튕기는 반사파 (E/D층 굴절파)
+        gCtx.strokeStyle = "rgba(251, 113, 133, 0.5)";
+        for (let i = 0; i < numNodes; i++) {
+          let a1 = (Math.PI * 2 / numNodes) * i + gAngle * 0.2;
+          let a2 = (Math.PI * 2 / numNodes) * (i + 1) + gAngle * 0.2;
+          let midA = (a1 + a2) / 2;
+
+          let x1 = cx + Math.cos(a1) * r;
+          let y1 = cy + Math.sin(a1) * r;
+          let xRef = cx + Math.cos(midA) * (r + 30);
+          let yRef = cy + Math.sin(midA) * (r + 30);
+          let x2 = cx + Math.cos(a2) * r;
+          let y2 = cy + Math.sin(a2) * r;
+
+          gCtx.beginPath();
+          gCtx.moveTo(x1, y1); gCtx.lineTo(xRef, yRef); gCtx.lineTo(x2, y2);
+          gCtx.stroke();
+        }
+      }
+
+      requestAnimationFrame(drawGlobalGrid);
+    }
+
+    drawGlobalGrid();
+  </script>
+</body>
+</html>
